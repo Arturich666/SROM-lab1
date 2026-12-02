@@ -102,32 +102,132 @@ public:
         }
         return result;
     }
+
+    BigNumber BigNumber::LongSquare()
+    {
+        return (*this) * (*this);
+    }
+
+    size_t BitLength() const
+    {
+        for (int i = static_cast<int>(N) - 1; i >= 0; --i)
+        {
+            if (this->number[i] != 0)
+            {
+                size_t bits = 0;
+                uint32_t x = this->number[i];
+                while (x != 0)
+                {
+                    bits++;
+                    x >>= 1;
+                }
+                return static_cast<size_t>(i) * w + bits;
+            }
+        }
+    }
+
+    BigNumber LongShiftBitsToHigh(size_t k) const
+    {
+        BigNumber result;
+        if (k >= m)
+        {
+            return result;
+        }
+        size_t word_shift = k / w;
+        size_t bit_shift = k % w;
+
+        for (size_t i = word_shift; i < N; i++)
+        {
+            size_t src = i - word_shift;
+            uint32_t value = number[src] << bit_shift;
+            if (bit_shift != 0 && src > 0)
+            {
+                value |= number[src - 1] >> (w - bit_shift);
+            }
+            result.number[i] = value;
+        }
+        return result;
+    }
+
+    void SetBit(size_t pos)
+    {
+        if (pos < m)
+        {
+            this -> number[pos / w] |= (static_cast<uint32_t>(1) << (pos % w));
+        }
+    }
+
+    // A = B*Q + R, 0 <= R < B
+    void LongDivMod(const BigNumber &B, BigNumber &Q, BigNumber &R) const
+    {
+        if (B.BitLength() == 0)
+        {
+            throw domain_error("Ділення на нуль");
+        }
+        size_t k = B.BitLength();
+        R = *this;
+        Q = BigNumber();
+
+        while (R >= B)
+        {
+            size_t t = R.BitLength();
+            BigNumber C = B.LongShiftBitsToHigh(t - k);
+            if (R < C)
+            {
+                t = t - 1;
+                C = B.LongShiftBitsToHigh(t - k);
+            }
+            R = R - C;
+            Q.SetBit(t - k);
+        }
+    }
+
+    BigNumber operator/(const BigNumber &other) const
+    {
+        BigNumber Q, R;
+        LongDivMod(other, Q, R);
+        return Q;
+    }
+
+    BigNumber operator%(const BigNumber &other) const
+    {
+        BigNumber Q, R;
+        LongDivMod(other, Q, R);
+        return R;
+    }
+
     // Порівняння
 
-    int LongCmp(const BigNumber& other) const{
+    int LongCmp(const BigNumber &other) const
+    {
         int i = static_cast<int>(N) - 1;
-        while (i >=0 && this->number[i] == other.number[i]){
+        while (i >= 0 && this->number[i] == other.number[i])
+        {
             i = i - 1;
         }
-        if (i == -1){
+        if (i == -1)
+        {
             return 0;
         }
-        else{
-            if (this -> number[i] > other.number[i]){
+        else
+        {
+            if (this->number[i] > other.number[i])
+            {
                 return 1;
             }
-            else{
+            else
+            {
                 return -1;
             }
         }
     }
 
-    bool operator==(const BigNumber& other) const { return LongCmp(other) == 0; }
-    bool operator!=(const BigNumber& other) const { return LongCmp(other) != 0; }
-    bool operator<(const BigNumber& other) const  { return LongCmp(other) < 0; }
-    bool operator>(const BigNumber& other) const  { return LongCmp(other) > 0; }
-    bool operator<=(const BigNumber& other) const { return LongCmp(other) <= 0; }
-    bool operator>=(const BigNumber& other) const { return LongCmp(other) >= 0; }
+    bool operator==(const BigNumber &other) const { return LongCmp(other) == 0; }
+    bool operator!=(const BigNumber &other) const { return LongCmp(other) != 0; }
+    bool operator<(const BigNumber &other) const { return LongCmp(other) < 0; }
+    bool operator>(const BigNumber &other) const { return LongCmp(other) > 0; }
+    bool operator<=(const BigNumber &other) const { return LongCmp(other) <= 0; }
+    bool operator>=(const BigNumber &other) const { return LongCmp(other) >= 0; }
 
     // Інші методи
     void from_hex(const string &hex)
