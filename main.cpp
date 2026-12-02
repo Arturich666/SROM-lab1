@@ -14,6 +14,7 @@ public:
     static constexpr size_t N = m / w;
     array<uint32_t, N> number{};
 
+    // Конструктори
     BigNumber() = default;
 
     BigNumber(uint32_t small)
@@ -38,7 +39,7 @@ public:
         }
         return result;
     }
-
+    // Арифметичні операції
     BigNumber operator-(const BigNumber &other) const
     {
         BigNumber result;
@@ -67,6 +68,41 @@ public:
         return result;
     }
 
+    BigNumber LongMulOneDigit(uint32_t b) const
+    {
+        BigNumber result;
+        uint32_t carry = 0;
+        for (size_t i = 0; i < N; i++)
+        {
+            uint64_t temp = static_cast<uint64_t>(number[i]) * b + carry;
+            result.number[i] = static_cast<uint32_t>(temp & 0xFFFFFFFF);
+            carry = static_cast<uint32_t>(temp >> w);
+        }
+        return result;
+    }
+
+    BigNumber LongShiftDigitsToHigh(size_t k) const
+    {
+        BigNumber result;
+        for (size_t i = 0; i + k < N; i++)
+        {
+            result.number[i + k] = number[i];
+        }
+        return result;
+    }
+
+    BigNumber operator*(const BigNumber &other) const
+    {
+        BigNumber result;
+        for (size_t i = 0; i < N; i++)
+        {
+            BigNumber temp = LongMulOneDigit(other.number[i]);
+            temp = temp.LongShiftDigitsToHigh(i);
+            result = result + temp;
+        }
+        return result;
+    }
+    // Інші методи
     void from_hex(const string &hex)
     {
         number.fill(0);
@@ -131,5 +167,5 @@ public:
 
 int main()
 {
-    return 0;    
+    return 0;
 }
