@@ -103,7 +103,7 @@ public:
         return result;
     }
 
-    BigNumber BigNumber::LongSquare()
+    BigNumber LongSquare()
     {
         return (*this) * (*this);
     }
@@ -124,9 +124,33 @@ public:
                 return static_cast<size_t>(i) * w + bits;
             }
         }
+        return 0;
     }
 
-    BigNumber LongShiftBitsToHigh(size_t k) const
+    BigNumber operator>>(size_t k) const
+    {
+        BigNumber result;
+        if (k >= m)
+        {
+            return result;
+        }
+        size_t word_shift = k / w;
+        size_t bit_shift = k % w;
+
+        for (size_t i = 0; i + word_shift < N; i++)
+        {
+            size_t src = i + word_shift;
+            uint32_t v = number[src] >> bit_shift;
+            if (bit_shift != 0 && src + 1 < N)
+            {
+                v |= number[src + 1] << (w - bit_shift);
+            }
+            result.number[i] = v;
+        }
+        return result;
+    }
+
+    BigNumber operator<<(size_t k) const
     {
         BigNumber result;
         if (k >= m)
@@ -153,7 +177,7 @@ public:
     {
         if (pos < m)
         {
-            this -> number[pos / w] |= (static_cast<uint32_t>(1) << (pos % w));
+            this->number[pos / w] |= (static_cast<uint32_t>(1) << (pos % w));
         }
     }
 
@@ -171,11 +195,11 @@ public:
         while (R >= B)
         {
             size_t t = R.BitLength();
-            BigNumber C = B.LongShiftBitsToHigh(t - k);
+            BigNumber C = B << (t - k);
             if (R < C)
             {
                 t = t - 1;
-                C = B.LongShiftBitsToHigh(t - k);
+                C = B << (t - k);
             }
             R = R - C;
             Q.SetBit(t - k);
@@ -194,6 +218,32 @@ public:
         BigNumber Q, R;
         LongDivMod(other, Q, R);
         return R;
+    }
+
+    bool GetBit(size_t pos) const
+    {
+        if (pos >= m)
+            return false;
+        return (this->number[pos / w] >> (pos % w)) & 1;
+    }
+
+    BigNumber LongPower(const BigNumber &B) const
+    {
+        BigNumber C(1);
+        size_t bits = B.BitLength();
+
+        for (int i = static_cast<int>(bits) - 1; i >= 0; i--)
+        {
+            if (B.GetBit(i))
+            {
+                C = C * (*this);
+            }
+            if (i != 0)
+            {
+                C = C.LongSquare();
+            }
+        }
+        return C;
     }
 
     // Порівняння
