@@ -2,88 +2,134 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <stdexcept>
 
 using namespace std;
 
-class BigNumber{
-    public:
-        static constexpr size_t m = 2048;
-        static constexpr size_t w = 32; //B = 2^32
-        static constexpr size_t N = m / w;
-        array<uint32_t, N> number{};
+class BigNumber
+{
+public:
+    static constexpr size_t m = 2048;
+    static constexpr size_t w = 32; // B = 2^32
+    static constexpr size_t N = m / w;
+    array<uint32_t, N> number{};
 
-        BigNumber() = default;
-        
-        BigNumber(uint32_t small){
-            number[0] = small;
-        }
+    BigNumber() = default;
 
-        explicit BigNumber(const string& hex) {
+    BigNumber(uint32_t small)
+    {
+        number[0] = small;
+    }
+
+    explicit BigNumber(const string &hex)
+    {
         from_hex(hex);
     }
 
-        BigNumber operator+(const BigNumber& other) const{
-            BigNumber result;
-            uint32_t carry = 0;
-            for(size_t i = 0; i < N; i++){
-                uint64_t temp = static_cast<uint64_t>(number[i]) + other.number[i] + carry;
-                result.number[i] = static_cast<uint32_t>(temp & 0xFFFFFFFF);
-                carry = static_cast<uint32_t>(temp >> w);
+    BigNumber operator+(const BigNumber &other) const
+    {
+        BigNumber result;
+        uint32_t carry = 0;
+        for (size_t i = 0; i < N; i++)
+        {
+            uint64_t temp = static_cast<uint64_t>(number[i]) + other.number[i] + carry;
+            result.number[i] = static_cast<uint32_t>(temp & 0xFFFFFFFF);
+            carry = static_cast<uint32_t>(temp >> w);
+        }
+        return result;
+    }
+
+    BigNumber operator-(const BigNumber &other) const
+    {
+        BigNumber result;
+        uint32_t borrow = 0;
+
+        for (size_t i = 0; i < N; i++)
+        {
+            int64_t temp = static_cast<int64_t>(number[i]) - static_cast<int64_t>(other.number[i]) - borrow;
+
+            if (temp >= 0)
+            {
+                result.number[i] = static_cast<uint32_t>(temp);
+                borrow = 0;
             }
-            return result;
+            else
+            {
+                result.number[i] = static_cast<uint32_t>(temp + (static_cast<int64_t>(1) << w));
+                borrow = 1;
+            }
         }
 
-        void from_hex(const string& hex) {
+        if (borrow == 1)
+        {
+            throw underflow_error("A < B");
+        }
+        return result;
+    }
+
+    void from_hex(const string &hex)
+    {
         number.fill(0);
         size_t word_index = 0;
         size_t bit_shift = 0;
 
-        for (int i = static_cast<int>(hex.size()) - 1; i >= 0; --i) {
-            if (word_index >= N) break;
+        for (int i = static_cast<int>(hex.size()) - 1; i >= 0; --i)
+        {
+            if (word_index >= N)
+                break;
 
             char c = hex[i];
             uint32_t val = 0;
 
-            if (c >= '0' && c <= '9') val = c - '0';
-            else if (c >= 'a' && c <= 'f') val = c - 'a' + 10;
-            else if (c >= 'A' && c <= 'F') val = c - 'A' + 10;
-            else continue;
+            if (c >= '0' && c <= '9')
+                val = c - '0';
+            else if (c >= 'a' && c <= 'f')
+                val = c - 'a' + 10;
+            else if (c >= 'A' && c <= 'F')
+                val = c - 'A' + 10;
+            else
+                continue;
 
             number[word_index] |= (val << bit_shift);
             bit_shift += 4;
 
-            if (bit_shift == 32) {
+            if (bit_shift == 32)
+            {
                 bit_shift = 0;
                 word_index++;
             }
         }
     }
 
-    string to_hex() const {
+    string to_hex() const
+    {
         const char digits[] = "0123456789ABCDEF";
         string result;
         bool started = false;
 
-        for (int i = static_cast<int>(N) - 1; i >= 0; --i) {
-            for (int shift = 28; shift >= 0; shift -= 4) {
+        for (int i = static_cast<int>(N) - 1; i >= 0; --i)
+        {
+            for (int shift = 28; shift >= 0; shift -= 4)
+            {
                 uint32_t nibble = (number[i] >> shift) & 0xF;
 
-                if (nibble != 0 || started) {
+                if (nibble != 0 || started)
+                {
                     result += digits[nibble];
                     started = true;
                 }
             }
         }
 
-        if (!started) {
-        return "0";
-    }
-    return result;
+        if (!started)
+        {
+            return "0";
+        }
+        return result;
     }
 };
 
-
-
-int main(){
-    return 0;
+int main()
+{
+    return 0;    
 }
