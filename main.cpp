@@ -102,6 +102,33 @@ public:
         }
         return result;
     }
+    // Порівняння
+
+    int LongCmp(const BigNumber& other) const{
+        int i = static_cast<int>(N) - 1;
+        while (i >=0 && this->number[i] == other.number[i]){
+            i = i - 1;
+        }
+        if (i == -1){
+            return 0;
+        }
+        else{
+            if (this -> number[i] > other.number[i]){
+                return 1;
+            }
+            else{
+                return -1;
+            }
+        }
+    }
+
+    bool operator==(const BigNumber& other) const { return LongCmp(other) == 0; }
+    bool operator!=(const BigNumber& other) const { return LongCmp(other) != 0; }
+    bool operator<(const BigNumber& other) const  { return LongCmp(other) < 0; }
+    bool operator>(const BigNumber& other) const  { return LongCmp(other) > 0; }
+    bool operator<=(const BigNumber& other) const { return LongCmp(other) <= 0; }
+    bool operator>=(const BigNumber& other) const { return LongCmp(other) >= 0; }
+
     // Інші методи
     void from_hex(const string &hex)
     {
