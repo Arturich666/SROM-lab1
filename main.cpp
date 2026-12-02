@@ -35,11 +35,11 @@ class BigNumber{
 
         void from_hex(const string& hex) {
         number.fill(0);
-        size_t word_idx = 0;
+        size_t word_index = 0;
         size_t bit_shift = 0;
 
         for (int i = static_cast<int>(hex.size()) - 1; i >= 0; --i) {
-            if (word_idx >= N) break;
+            if (word_index >= N) break;
 
             char c = hex[i];
             uint32_t val = 0;
@@ -49,19 +49,19 @@ class BigNumber{
             else if (c >= 'A' && c <= 'F') val = c - 'A' + 10;
             else continue;
 
-            number[word_idx] |= (val << bit_shift);
+            number[word_index] |= (val << bit_shift);
             bit_shift += 4;
 
             if (bit_shift == 32) {
                 bit_shift = 0;
-                word_idx++;
+                word_index++;
             }
         }
     }
 
     string to_hex() const {
         const char digits[] = "0123456789ABCDEF";
-        string res;
+        string result;
         bool started = false;
 
         for (int i = static_cast<int>(N) - 1; i >= 0; --i) {
@@ -69,20 +69,21 @@ class BigNumber{
                 uint32_t nibble = (number[i] >> shift) & 0xF;
 
                 if (nibble != 0 || started) {
-                    res += digits[nibble];
+                    result += digits[nibble];
                     started = true;
                 }
             }
         }
 
-        return started ? res : "0";
+        if (!started) {
+        return "0";
+    }
+    return result;
     }
 };
 
 
 
 int main(){
-    cout << (BigNumber("FFFFFFFF") + BigNumber("1")).to_hex() << endl;   // 100000000
-cout << (BigNumber("FFFFFFFFFFFFFFFF") + BigNumber("1")).to_hex() << endl; // 10000000000000000
-cout << (BigNumber("0") + BigNumber("0")).to_hex() << endl;          // 0
+    return 0;
 }
