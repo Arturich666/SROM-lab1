@@ -4,6 +4,7 @@
 
 BigNumber::BigNumber(uint32_t small)
 {
+    number.fill(0);
     number[0] = small;
 }
 

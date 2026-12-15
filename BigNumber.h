@@ -59,5 +59,7 @@ public:
 
     void from_hex(const string &hex);
     string to_hex() const;
+
+    //Лабораторна робота 2
 };
 #endif
