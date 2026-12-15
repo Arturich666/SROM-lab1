@@ -1,14 +1,13 @@
 #include "BigNumber.h"
 
 // Конструктори
-BigNumber::BigNumber() = default;
 
 BigNumber::BigNumber(uint32_t small)
 {
     number[0] = small;
 }
 
-explicit BigNumber::BigNumber(const string &hex)
+BigNumber::BigNumber(const string &hex)
 {
     from_hex(hex);
 }
@@ -65,7 +64,7 @@ BigNumber BigNumber::operator*(const BigNumber &other) const
     }
     return result;
 }
-BigNumber BigNumber::LongSquare()
+BigNumber BigNumber::LongSquare() const
 {
     return (*this) * (*this);
 }

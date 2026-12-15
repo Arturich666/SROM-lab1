@@ -1,3 +1,5 @@
+#ifndef BigNumber_h
+#define BigNumber_h
 #include <iostream>
 #include <array>
 #include <cstdint>
@@ -17,44 +19,45 @@ public:
     // Конструктори
     BigNumber() = default;
 
-    BigNumber(uint32_t small) {}
+    BigNumber(uint32_t small);
 
-    explicit BigNumber(const string &hex) {}
+    explicit BigNumber(const string &hex);
 
     // Арифметичні операції
-    BigNumber operator+(const BigNumber &other) const {}
-    BigNumber operator-(const BigNumber &other) const {}
+    BigNumber operator+(const BigNumber &other) const;
+    BigNumber operator-(const BigNumber &other) const;
 
-    BigNumber operator*(const BigNumber &other) const {}
-    BigNumber LongSquare() {}
+    BigNumber operator*(const BigNumber &other) const;
+    BigNumber LongSquare() const;
 
-    BigNumber operator>>(size_t k) const {}
-    BigNumber operator<<(size_t k) const {}
+    BigNumber operator>>(size_t k) const;
+    BigNumber operator<<(size_t k) const;
 
-    void LongDivMod(const BigNumber &B, BigNumber &Q, BigNumber &R) const {}
+    void LongDivMod(const BigNumber &B, BigNumber &Q, BigNumber &R) const;
 
-    BigNumber operator/(const BigNumber &other) const {}
-    BigNumber operator%(const BigNumber &other) const {}
+    BigNumber operator/(const BigNumber &other) const;
+    BigNumber operator%(const BigNumber &other) const;
 
-    BigNumber LongPower(const BigNumber &B) const {}
+    BigNumber LongPower(const BigNumber &B) const;
 
     // Порівняння
-    int LongCmp(const BigNumber &other) const {}
+    int LongCmp(const BigNumber &other) const;
 
-    bool operator==(const BigNumber &other) const {}
-    bool operator!=(const BigNumber &other) const {}
-    bool operator<(const BigNumber &other) const {}
-    bool operator>(const BigNumber &other) const {}
-    bool operator<=(const BigNumber &other) const {}
-    bool operator>=(const BigNumber &other) const {}
+    bool operator==(const BigNumber &other) const;
+    bool operator!=(const BigNumber &other) const;
+    bool operator<(const BigNumber &other) const;
+    bool operator>(const BigNumber &other) const;
+    bool operator<=(const BigNumber &other) const;
+    bool operator>=(const BigNumber &other) const;
 
     // Інші методи
-    bool GetBit(size_t pos) const {}
-    void SetBit(size_t pos) {}
-    size_t BitLength() const {}
-    BigNumber LongMulOneDigit(uint32_t b) const {}
-    BigNumber LongShiftDigitsToHigh(size_t k) const {}
+    bool GetBit(size_t pos) const;
+    void SetBit(size_t pos);
+    size_t BitLength() const;
+    BigNumber LongMulOneDigit(uint32_t b) const;
+    BigNumber LongShiftDigitsToHigh(size_t k) const;
 
-    void from_hex(const string &hex) {}
-    string to_hex() const {}
+    void from_hex(const string &hex);
+    string to_hex() const;
 };
+#endif
